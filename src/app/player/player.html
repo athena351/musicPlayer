@@ -1,0 +1,121 @@
+<div class="wrapper" [style.--theme-color]="song.color">
+  <h1>Music Player <i class="fa-solid fa-compact-disc"></i></h1>
+  <div class="musicContainer">
+    <div class="left">
+      <div class="playlist">
+        <h3>Playlist</h3>
+
+        @for (s of songs; track s; let i = $index) {
+          <div class="songItem" (click)="selectSong(i)" [class.activeSong]="i === currentIndex">
+            <img class="miniCover" [src]="s.cover" />
+
+            <div class="songInfo">
+              <p class="title">{{ s.title }}</p>
+              <span class="artist">{{ s.artist }}</span>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="player">
+        <img class="cover" [src]="song.cover" />
+
+        <h2>{{ song.title }}</h2>
+        <p>{{ song.artist }}</p>
+
+        <audio #audio [src]="song.src"></audio>
+
+        <div class="progress-container">
+          <span>{{ formatTime(currentTime) }}</span>
+
+          <input
+            type="range"
+            min="0"
+            [max]="duration"
+            [value]="currentTime"
+            (input)="seek($event)"
+          />
+
+          <span>{{ formatTime(duration) }}</span>
+        </div>
+
+        <div class="controls">
+          <button (click)="prev()">⏮</button>
+          <button (click)="pause()" [class.activeBtn]="currentState === 'PAUSED'">⏸</button>
+          <button (click)="play()" [class.activeBtn]="currentState === 'PLAYING'">▶</button>
+          <button (click)="stop()" [class.activeBtn]="currentState === 'STOPPED'">⏹</button>
+          <button (click)="next()">⏭</button>
+        </div>
+
+        <div class="state">
+          State: <b>{{ currentState }}</b>
+        </div>
+      </div>
+      <div class="forAutomata">
+        <div class="automataBox">
+          <div class="svgAutomata">
+            <svg viewBox="0 0 650 240">
+              <circle
+                cx="120"
+                cy="120"
+                r="60"
+                [attr.fill]="currentState === 'STOPPED' ? `rgb(14, 173, 14)` : '#3b3b3b9e'"
+              />
+
+              <text x="120" y="120" text-anchor="middle" dominant-baseline="middle">STOP</text>
+
+              <circle
+                cx="325"
+                cy="120"
+                r="60"
+                [attr.fill]="currentState === 'PLAYING' ? `rgb(14, 173, 14)` : '#3b3b3b9e'"
+              />
+
+              <text x="325" y="120" text-anchor="middle" dominant-baseline="middle">PLAY</text>
+
+              <circle
+                cx="530"
+                cy="120"
+                r="60"
+                [attr.fill]="currentState === 'PAUSED' ? `rgb(14, 173, 14)` : '#3b3b3b9e'"
+              />
+
+              <text x="530" y="120" text-anchor="middle" dominant-baseline="middle">PAUSE</text>
+
+              <path
+                d="M180 120 C230 40, 270 40, 265 120"
+                class="arrowPath"
+                [class.activeFlow]="currentState === 'PLAYING'"
+              />
+
+              <path
+                d="M385 120 C440 200, 480 200, 475 120"
+                class="arrowPath"
+                [class.activeFlow]="currentState === 'PAUSED'"
+              />
+            </svg>
+          </div>
+
+          <div class="theoryBox">
+            <p><span>States:</span> STOPPED, PLAYING, PAUSED</p>
+
+            <p><span>Inputs:</span> PLAY, PAUSE, STOP, NEXT, PREV</p>
+
+            <p>The player changes state based on user input.</p>
+          </div>
+        </div>
+        <div class="history">
+          <h4>Transition History</h4>
+
+          @for (item of history; track item) {
+            <div class="historyItem">
+              {{ item }}
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
